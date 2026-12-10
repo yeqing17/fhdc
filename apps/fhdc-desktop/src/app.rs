@@ -21,6 +21,7 @@ use fhdc_domain::DeviceSnapshot;
 use fhdc_domain::DeviceTarget;
 use fhdc_domain::Endpoint;
 
+use crate::cheatsheet::CheatSheet;
 use crate::panels::PanelCtx;
 use crate::panels::applications::AppsState;
 use crate::panels::files::FilesState;
@@ -49,10 +50,11 @@ enum Panel {
     Shell,
     Hilog,
     Screenshot,
+    Cheatsheet,
 }
 
 impl Panel {
-    const ALL: [Panel; 7] = [
+    const ALL: [Panel; 8] = [
         Panel::Overview,
         Panel::Files,
         Panel::Applications,
@@ -60,6 +62,7 @@ impl Panel {
         Panel::Shell,
         Panel::Hilog,
         Panel::Screenshot,
+        Panel::Cheatsheet,
     ];
 
     fn label(self) -> &'static str {
@@ -71,6 +74,7 @@ impl Panel {
             Panel::Shell => "终端",
             Panel::Hilog => "日志",
             Panel::Screenshot => "截图",
+            Panel::Cheatsheet => "贴士",
         }
     }
 
@@ -83,6 +87,7 @@ impl Panel {
             Panel::Shell => "💻",
             Panel::Hilog => "📜",
             Panel::Screenshot => "📷",
+            Panel::Cheatsheet => "📌",
         }
     }
 
@@ -95,6 +100,7 @@ impl Panel {
             Panel::Shell => "shell",
             Panel::Hilog => "hilog",
             Panel::Screenshot => "screenshot",
+            Panel::Cheatsheet => "cheatsheet",
         }
     }
 }
@@ -130,6 +136,7 @@ pub struct FhdcApp {
     snapshot: DeviceSnapshot,
     overview: OverviewState,
     shell: ShellState,
+    cheatsheet: CheatSheet,
     files: FilesState,
     apps: AppsState,
     processes: ProcessesState,
@@ -197,6 +204,7 @@ impl FhdcApp {
             snapshot: DeviceSnapshot::default(),
             overview: OverviewState::default(),
             shell,
+            cheatsheet: CheatSheet::load(storage),
             files: FilesState::default(),
             apps: AppsState::new(storage),
             processes: ProcessesState::default(),
@@ -473,6 +481,7 @@ impl FhdcApp {
                 }
             }
             Panel::Screenshot => {}
+            Panel::Cheatsheet => {}
         }
         self.handle_dropped_files(context);
     }
@@ -752,6 +761,10 @@ impl FhdcApp {
                     Panel::Shell => self.shell.show(ui, &ctx),
                     Panel::Hilog => self.hilog.show(ui, &ctx),
                     Panel::Screenshot => self.screenshot.show(ui, &ctx),
+                    Panel::Cheatsheet => {
+                        self.cheatsheet.show(ui);
+                        Vec::new()
+                    }
                 };
                 for command in commands.drain(..) {
                     self.send(command);
@@ -1184,6 +1197,7 @@ impl eframe::App for FhdcApp {
         self.central_panel(context);
         self.device_manager(context);
         self.settings_window(context);
+        self.cheatsheet.show_pinned(context);
         self.show_toast_overlay(context);
     }
 
@@ -1204,6 +1218,7 @@ impl eframe::App for FhdcApp {
         }
         self.shell.save(storage);
         self.apps.save(storage);
+        self.cheatsheet.save(storage);
     }
 }
 
