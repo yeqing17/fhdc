@@ -217,7 +217,7 @@ impl FhdcApp {
             hdc_override,
             endpoints,
             endpoint_input: String::new(),
-            listen_port: "5555".to_owned(),
+            listen_port: "8710".to_owned(),
             pending_select: None,
             update: UpdateState::default(),
         };
@@ -805,7 +805,7 @@ impl FhdcApp {
                 ui.horizontal(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut self.endpoint_input)
-                            .hint_text("192.168.1.10:5555")
+                            .hint_text("192.168.1.10:8710")
                             .desired_width(180.0),
                     );
                     let valid = Endpoint::parse(&self.endpoint_input).is_ok();
@@ -859,7 +859,7 @@ impl FhdcApp {
                 ui.horizontal(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut self.listen_port)
-                            .hint_text("5555")
+                            .hint_text("8710")
                             .desired_width(70.0),
                     );
                     let port: Option<u16> = self.listen_port.trim().parse().ok();
